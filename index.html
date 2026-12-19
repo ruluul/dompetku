@@ -76,6 +76,7 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 .swf{position:relative;margin:0!important;transition:transform .2s;touch-action:pan-y;user-select:none;-webkit-user-select:none}.swf.open{transform:translateX(-90px)}
 .subpick{margin-top:10px;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,var(--card))}
 .lcol{min-width:0;flex:1}.lcol .ln{display:block}
+textarea{width:100%;font:16px/1.3 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:8px;margin-top:8px}
 </style></head><body>
 <main id="app">Memuat…</main>
 <nav id="nav"></nav>
@@ -85,7 +86,7 @@ const rp=n=>(n<0?'−':'')+'Rp'+Math.abs(n).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>Number(String(s).replace(/\D/g,''))||0;
 const DEF={cats:[{n:'Food and Beverage',b:0,s:['Masak','Makan beli','Restaurant/dine out','Snacks','Kopi','Galon']},{n:'Bills & Utilities',b:0,s:['Retribusi dll','Pulsa dan paket data','Listrik','Gas','Digital utility pay']},{n:'Obligation',b:0,s:['Kos','Sumbangan','Bills cc']},{n:'Transportation',b:0,s:['Grab/gojek','Isi transum']},{n:'Personal Item',b:0,s:['Houseware','Laundry','Books','Personal care','Fashion','Meds']},{n:'Others',b:0,s:[]},{n:'Tabungan',b:0,s:[],e:'💰'}],mig:['tabungan'],acc:[{n:'Saldo Jenius',v:0,u:0},{n:'Saldo BRI',v:0,u:0},{n:'Saldo BSI',v:0,u:0},{n:'OVO',v:0,u:0},{n:'GoPay',v:0,u:0},{n:'Cash',v:0,u:0}]};
-let cfg=DEF,tx=[],tab='sum',date=today,cat=-1,subSel='',edit=-1,store,unsub,armed='',msg='',dirty=false,rt;
+let cfg=DEF,tx=[],tab='sum',date=today,cat=-1,subSel='',edit=-1,store,unsub,armed='',msg='',dirty=false,rt,DL=null,bk=null,showTxt=false,rsTxt=false;
 const $=id=>document.getElementById(id);
 const soon=()=>{clearTimeout(rt);rt=setTimeout(render,250)};
 const PAL=['#ff7a59','#1fb5a3','#7c5cff','#ffb020','#e45a92','#4aa3ff','#8bc34a'];
@@ -94,14 +95,12 @@ const bsub=c=>Object.entries(c.sb||{}).reduce((a,[k,v])=>a+(c.s.includes(k)?v:0)
 const EM={'Food and Beverage':'🍜','Bills & Utilities':'💡','Obligation':'📌','Transportation':'🚗','Personal Item':'🛍️','Others':'📦','Tabungan':'💰'},emo=n=>(cfg.cats.find(c=>c.n===n)||{}).e||EM[n]||'🏷️';
 const fail=()=>{msg='Gagal menyimpan atau memuat data. Coba muat ulang halaman.';render()};
 async function backup(){
- try{const dl=window.claude&&await claude.use('downloads');if(!dl){msg='Simpan file tidak tersedia di tampilan ini.';return render()}
-  const tx=await store.all();
-  await dl.save({filename:'dompetku-cadangan-'+today+'.json',data:JSON.stringify({app:'dompetku',v:1,at:new Date().toISOString(),cfg,tx})});msg='Cadangan siap. Simpan filenya di tempat aman.'}
- catch(e){msg=e&&e.code==='declined'?'Penyimpanan dibatalkan.':'Cadangan gagal dibuat.'}
+ try{const tx=await store.all();bk={json:JSON.stringify({app:'dompetku',v:1,at:new Date().toISOString(),cfg,tx}),n:tx.length};showTxt=false;msg=''}
+ catch{msg='Cadangan gagal dibuat.'}
  render()}
-async function restoreFile(f){
- if(!f)return;
- try{const b=JSON.parse(await f.text());if(b.app!=='dompetku'||!Array.isArray(b.tx)||!b.cfg||!Array.isArray(b.cfg.cats))throw 0;
+async function restoreFile(f){if(f)restoreText(await f.text())}
+async function restoreText(t){
+ try{const b=JSON.parse(t);if(b.app!=='dompetku'||!Array.isArray(b.tx)||!b.cfg||!Array.isArray(b.cfg.cats))throw 0;
   b.tx=b.tx.filter(t=>t&&t.id&&/^\d{4}-\d\d-\d\d$/.test(t.d)&&Number.isFinite(t.a)&&t.c);
   await store.rest(b);cfg=b.cfg;msg='Data dipulihkan: '+b.tx.length+' catatan.'}
  catch{msg='File tidak dikenali. Pilih file cadangan Dompetku (.json).'}
@@ -129,6 +128,7 @@ async function init(){
     rest:async b=>{await s.set({json:JSON.stringify(b.cfg)});for(let i=0;i<b.tx.length;i+=20)await Promise.all(b.tx.slice(i,i+20).map(t=>c.doc(t.id).set(t)))}};
   }
  }catch{}
+ try{DL=window.claude?await claude.use('downloads'):null}catch{}
  if(!store){store=local();msg='Data disimpan di browser ini saja.'}
  store.cfg(v=>{if(!(v.mig||[]).includes('tabungan')){v=structuredClone(v);if(!v.cats.some(c=>c.n==='Tabungan'))v.cats.push({n:'Tabungan',b:0,s:[],e:'💰'});v.mig=[...(v.mig||[]),'tabungan'];store.saveCfg(v)}cfg=v;if(!unsub)load();else render()});
 }
@@ -149,7 +149,9 @@ function render(){
   const names=[...new Set([...cfg.cats.map(c=>c.n),...tx.map(t=>t.c)])];
   h+=names.map(n=>{const c=cfg.cats.find(c=>c.n===n)||{b:0,s:[]},u=sum(t=>t.c===n),subs=[...new Set([...c.s,...tx.filter(t=>t.c===n).map(t=>t.s)])];
    return `<details class="card cat" style="--c:${col(n)}" data-n="${esc(n)}"><summary><div class="row"><b>${emo(n)} ${esc(n)}</b><b class="num">${rp(u)}</b></div>${bar(u,bc(c))}<div class="mut">${left(u,bc(c))}</div></summary>${subs.map(s=>{const u2=sum(t=>t.c===n&&t.s===s),b2=(c.sb||{})[s]||0;return `<div class="sub"><div class="row"><span>${esc(s||'Tanpa subkategori')}</span><b class="num">${rp(u2)}</b></div>${bar(u2,b2)}${b2?`<div class="mut">${left(u2,b2)} dari ${rp(b2)}</div>`:''}</div>`}).join('')}</details>`}).join('');
- h+=`<div class="tools"><button class="ghost" data-do="backup">⬇️ Cadangkan</button><label class="ghost">⬆️ Pulihkan<input type="file" accept=".json,application/json" data-ch="file" hidden></label></div>`;
+ h+=`<div class="tools"><button class="ghost" data-do="backup">⬇️ Cadangkan</button><label class="ghost">⬆️ Pulihkan<input type="file" accept=".json,application/json" data-ch="file" hidden></label><button class="ghost" data-do="rstxt">📋 Tempel</button></div>`;
+  if(bk)h+=`<div class="card"><div class="mut">Cadangan siap: ${bk.n} catatan. Pilih cara menyimpannya.</div><div class="tools"><button class="ghost" data-do="savefile">⬇️ Simpan file</button><button class="ghost" data-do="copytxt">📋 Salin teks</button></div>${showTxt?`<textarea readonly rows="4">${esc(bk.json)}</textarea>`:''}</div>`;
+  if(rsTxt)h+=`<div class="card"><div class="mut">Tempel teks cadangan di sini.</div><textarea id="rstxt" rows="4"></textarea><div class="tools"><button class="ghost ok" data-do="dorstxt">Pulihkan</button></div></div>`;
  }else if(tab==='add'){
   const c=cfg.cats[cat];
   h+=cfg.cats.length?`<div class="card form"><h2>✍️ Catat pengeluaran</h2><input id="note" aria-label="Nama pengeluaran" placeholder="Nama pengeluaran, mis. Beli kopi"><div class="amtbox"><span>Rp</span><input id="amt" inputmode="numeric" placeholder="0" aria-label="Jumlah (Rp)" data-money></div><div class="chips" style="margin-top:4px">${cfg.cats.map((x,i)=>`<button class="pk ${cat===i?'on':''}" style="--c:${col(x.n)}" data-cat="${i}">${emo(x.n)} ${esc(x.n)}</button>`).join('')}</div>${c&&c.s.length?`<div class="subpick" style="--c:${col(c.n)}"><div class="chips">${c.s.map(s=>`<button class="pk ${subSel===s?'on':''}" data-sub="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`:''}<div class="selto">${c?'Masuk ke: '+esc(c.n)+(subSel?' › '+esc(subSel):''):'Pilih salah satu di atas'}</div><p id="err" class="bad"></p><button class="pri" data-do="add">Simpan pengeluaran</button></div>`:'<p>Tambah kategori dulu di menu Atur.</p>';
@@ -172,7 +174,7 @@ function render(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;document.activeElement?.blur?.();
- if(d.tab){document.querySelectorAll('details').forEach(x=>x.open=false);tab=d.tab;edit=-1;armed='';msg=msg.startsWith('Data disimpan')?msg:'';return render()}
+ if(d.tab){document.querySelectorAll('details').forEach(x=>x.open=false);tab=d.tab;edit=-1;bk=null;showTxt=false;rsTxt=false;armed='';msg=msg.startsWith('Data disimpan')?msg:'';return render()}
  if(d.do==='add'){
   const a=num($('amt').value),c=cfg.cats[cat],nm=$('note').value.trim(),sb=subSel;
   const er=!nm?'Isi nama pengeluaran.':!a?'Isi jumlahnya.':!c?'Pilih kategori.':(c.s.length&&!sb)?'Pilih subkategori.':'';
@@ -187,6 +189,12 @@ document.addEventListener('click',e=>{
  if(d.do==='done'){edit=-1;armed='';return render()}
  if(d.do==='newcat'){const v=structuredClone(cfg);let n='Kategori baru',x=1;while(v.cats.some(c=>c.n===n))n='Kategori baru '+(++x);v.cats.push({n,b:0,s:[]});cfg=v;store.saveCfg(v);edit=v.cats.length-1;return render()}
  if(d.do==='backup')return backup();
+ if(d.do==='savefile'){if(!DL){msg='Simpan file tidak tersedia di tampilan ini. Pakai Salin teks.';showTxt=true;return render()}
+  DL.save({filename:'dompetku-cadangan-'+today+'.json',data:bk.json}).then(()=>{msg='Cadangan tersimpan.';render()}).catch(e=>{msg=e&&e.code==='declined'?'Penyimpanan dibatalkan.':'Simpan file gagal ('+((e&&e.code)||'?')+'). Pakai Salin teks.';if(!e||e.code!=='declined')showTxt=true;render()});return}
+ if(d.do==='copytxt'){const bad=()=>{showTxt=true;msg='Salin otomatis gagal. Tekan lama kotak teks, pilih Select All lalu Copy.';render()};
+  try{navigator.clipboard.writeText(bk.json).then(()=>{msg='Teks cadangan disalin. Tempel dan simpan di Notes atau Files.';render()},bad)}catch{bad()}return}
+ if(d.do==='rstxt'){rsTxt=!rsTxt;return render()}
+ if(d.do==='dorstxt'){const t=$('rstxt').value;rsTxt=false;return restoreText(t)}
  if(d.do==='delacc'){if(armed!=='a'+d.k){armed='a'+d.k;return render()}armed='';const v=structuredClone(cfg);v.acc=v.acc||structuredClone(DEF.acc);v.acc.splice(d.k,1);cfg=v;store.saveCfg(v);render()}
  if(d.do==='delsub'){const v=structuredClone(cfg);const nm=v.cats[d.k].s.splice(d.j,1)[0];if(v.cats[d.k].sb)delete v.cats[d.k].sb[nm];cfg=v;store.saveCfg(v);render()}
 });
