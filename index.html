@@ -30,7 +30,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .num,.big{font-family:'Space Grotesk',sans-serif}
 .card{box-shadow:0 8px 20px -12px rgba(60,40,160,.45)}
 .hero{background:var(--hero);color:#fff;border-radius:24px;padding:20px}.hero .big{font-size:42px;color:#fff;line-height:1.15}.hero .big.neg{color:#ffb4a2}.hero .mut{color:rgba(255,255,255,.75)}.hero .bar{background:rgba(255,255,255,.2);height:10px}.hero .bar i{background:#5eead4}.hero .bar i.over{background:#ff8a70}
-.day{background:#ffe9a8;color:#3b2b00}.day b{font-size:20px}
+.day{background:#ffe9a8;color:#3b2b00}.day summary b{font-size:20px}.day .subset{color:#3b2b00}
 .cat,.item{border-left:6px solid var(--c)}.cat .bar i{background:var(--c)}.cat .bar i.over{background:var(--bad)}
 .form{background:color-mix(in srgb,var(--ac) 14%,var(--card))}.form h2{font-size:18px}
 .amtbox{display:flex;align-items:center;gap:8px;background:#5a3fd6;color:#fff;border-radius:18px;padding:4px 18px;margin-bottom:10px}.amtbox span{font-weight:700;opacity:.85;font-size:18px}.amtbox input{border:0;background:transparent;color:#fff;font:700 34px 'Space Grotesk',sans-serif;margin:0;padding:10px 0}.amtbox input::placeholder{color:rgba(255,255,255,.45)}
@@ -54,18 +54,28 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .pk{min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px}.pk.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,var(--card));font-weight:800}
 .selto{margin:14px 0 6px;font-weight:700}
-.lg{padding:7px 10px;margin-bottom:6px;border-left-width:4px;border-radius:12px}.lg .ln{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg .tags{margin:3px 0 0;align-items:center}.lg .tag{font-size:11px;padding:1px 7px}
+.lg{padding:7px 10px;margin-bottom:6px;border-left-width:4px;border-radius:12px}.lg .ln{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg .tags{margin:4px 0 0;align-items:stretch}.lg .tag{display:flex;align-items:center;height:22px;line-height:1;font-size:11px;padding:0 9px}
 .x{min-height:28px;padding:2px 8px;border:0;background:transparent;color:var(--mut);font-size:13px}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}
 .tag{border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff}
-.tag.sub{background:color-mix(in srgb,var(--c) 22%,var(--card));color:var(--ink)}
+.tag.subt{background:color-mix(in srgb,var(--c) 22%,var(--card));color:var(--ink)}
 .editing{box-shadow:0 0 0 2px var(--c)}
 .cname,.sname{flex:1;margin:0;min-width:0}.sname{min-height:36px;padding:4px 8px}
 .ghost.ok{background:var(--ac);border-color:var(--ac);color:var(--card)}
 .acc{padding:8px 12px;margin-bottom:8px}.mut.sm{font-size:11px}
 .emo{width:64px;text-align:center;min-height:36px;margin:0;font-size:18px;padding:4px}
 .mini:has(input:disabled){opacity:.65}.mini input:disabled{color:var(--mut);-webkit-text-fill-color:var(--mut)}
-.sub{margin:12px 0 0 14px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--c) 45%,transparent);font-size:14px}.sub .bar{height:6px}.subset{margin:6px 0;color:var(--mut);font-size:13px}.subset input{width:120px;margin:0;padding:6px 8px}
+.sub{margin:12px 0 0 14px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--c) 45%,transparent);font-size:14px}.sub .bar{height:6px}
+.hero b.neg{color:#ffb4a2}
+.tags{flex-wrap:nowrap;gap:0;overflow:hidden}
+.tag{white-space:nowrap;flex:none;border-radius:8px}
+.tags .tag:has(+.tag.subt){border-radius:8px 0 0 8px}
+.tag.subt{border-radius:0 8px 8px 0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.swrap{position:relative;margin-bottom:6px;border-radius:12px;overflow:hidden}
+.swdel{position:absolute;right:0;top:0;bottom:0;width:90px;background:var(--bad);color:#fff;border:0;border-radius:0;font-weight:800}
+.swf{position:relative;margin:0!important;transition:transform .2s;touch-action:pan-y;user-select:none;-webkit-user-select:none}.swf.open{transform:translateX(-90px)}
+.subpick{margin-top:10px;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.lcol{min-width:0;flex:1}.lcol .ln{display:block}
 </style></head><body>
 <main id="app">Memuat…</main>
 <nav id="nav"></nav>
@@ -74,13 +84,14 @@ const pad=n=>String(n).padStart(2,'0'),now=new Date(),today=`${now.getFullYear()
 const rp=n=>(n<0?'−':'')+'Rp'+Math.abs(n).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>Number(String(s).replace(/\D/g,''))||0;
-const DEF={cats:[{n:'Food and Beverage',b:0,s:['Masak','Makan beli','Restaurant/dine out','Snacks','Kopi','Galon']},{n:'Bills & Utilities',b:0,s:['Retribusi dll','Pulsa dan paket data','Listrik','Gas','Digital utility pay']},{n:'Obligation',b:0,s:['Kos','Sumbangan','Bills cc']},{n:'Transportation',b:0,s:['Grab/gojek','Isi transum']},{n:'Personal Item',b:0,s:['Houseware','Laundry','Books','Personal care','Fashion','Meds']},{n:'Others',b:0,s:[]}],acc:[{n:'Saldo Jenius',v:0,u:0},{n:'Saldo BRI',v:0,u:0},{n:'Saldo BSI',v:0,u:0},{n:'OVO',v:0,u:0},{n:'GoPay',v:0,u:0},{n:'Cash',v:0,u:0}]};
-let cfg=DEF,tx=[],tab='sum',date=today,cat=-1,subSel='',edit=-1,store,unsub,armed='',msg='';
+const DEF={cats:[{n:'Food and Beverage',b:0,s:['Masak','Makan beli','Restaurant/dine out','Snacks','Kopi','Galon']},{n:'Bills & Utilities',b:0,s:['Retribusi dll','Pulsa dan paket data','Listrik','Gas','Digital utility pay']},{n:'Obligation',b:0,s:['Kos','Sumbangan','Bills cc']},{n:'Transportation',b:0,s:['Grab/gojek','Isi transum']},{n:'Personal Item',b:0,s:['Houseware','Laundry','Books','Personal care','Fashion','Meds']},{n:'Others',b:0,s:[]},{n:'Tabungan',b:0,s:[],e:'💰'}],mig:['tabungan'],acc:[{n:'Saldo Jenius',v:0,u:0},{n:'Saldo BRI',v:0,u:0},{n:'Saldo BSI',v:0,u:0},{n:'OVO',v:0,u:0},{n:'GoPay',v:0,u:0},{n:'Cash',v:0,u:0}]};
+let cfg=DEF,tx=[],tab='sum',date=today,cat=-1,subSel='',edit=-1,store,unsub,armed='',msg='',dirty=false,rt;
 const $=id=>document.getElementById(id);
+const soon=()=>{clearTimeout(rt);rt=setTimeout(render,250)};
 const PAL=['#ff7a59','#1fb5a3','#7c5cff','#ffb020','#e45a92','#4aa3ff','#8bc34a'];
 const col=n=>PAL[Math.max(0,cfg.cats.findIndex(c=>c.n===n))%PAL.length];
-const bsub=c=>Object.entries(c.sb||{}).reduce((a,[k,v])=>a+(c.s.includes(k)?v:0),0),bc=c=>bsub(c)||c.b;
-const EM={'Food and Beverage':'🍜','Bills & Utilities':'💡','Obligation':'📌','Transportation':'🚗','Personal Item':'🛍️','Others':'📦'},emo=n=>(cfg.cats.find(c=>c.n===n)||{}).e||EM[n]||'🏷️';
+const bsub=c=>Object.entries(c.sb||{}).reduce((a,[k,v])=>a+(c.s.includes(k)?v:0),0),bc=c=>c.s.length?bsub(c):c.b;
+const EM={'Food and Beverage':'🍜','Bills & Utilities':'💡','Obligation':'📌','Transportation':'🚗','Personal Item':'🛍️','Others':'📦','Tabungan':'💰'},emo=n=>(cfg.cats.find(c=>c.n===n)||{}).e||EM[n]||'🏷️';
 const fail=()=>{msg='Gagal menyimpan atau memuat data. Coba muat ulang halaman.';render()};
 async function backup(){
  try{const dl=window.claude&&await claude.use('downloads');if(!dl){msg='Simpan file tidak tersedia di tampilan ini.';return render()}
@@ -119,7 +130,7 @@ async function init(){
   }
  }catch{}
  if(!store){store=local();msg='Data disimpan di browser ini saja.'}
- store.cfg(v=>{cfg=v;if(!unsub)load();else render()});
+ store.cfg(v=>{if(!(v.mig||[]).includes('tabungan')){v=structuredClone(v);if(!v.cats.some(c=>c.n==='Tabungan'))v.cats.push({n:'Tabungan',b:0,s:[],e:'💰'});v.mig=[...(v.mig||[]),'tabungan'];store.saveCfg(v)}cfg=v;if(!unsub)load();else render()});
 }
 function load(){if(unsub)unsub();tx=[];unsub=()=>{};unsub=store.month(date.slice(0,7),r=>{tx=r;render()});render()}
 const sum=f=>tx.filter(t=>t.d<=date).filter(f).reduce((a,t)=>a+t.a,0);
@@ -127,30 +138,32 @@ const bar=(u,b)=>b?`<div class="bar"><i class="${u>b?'over':''}" style="width:${
 const left=(u,b)=>b?`<span class="${u>b?'bad':'ok'}">${u>b?'Lewat '+rp(u-b):'Sisa '+rp(b-u)}</span>`:'<span>Belum ada budget</span>';
 function render(){
  if(!unsub)return;
- if(document.activeElement&&document.activeElement.closest('#app input'))return;
+ if(document.activeElement&&document.activeElement.closest('#app input')){dirty=true;return}dirty=false;
  const total=sum(()=>true),budget=cfg.cats.reduce((a,c)=>a+bc(c),0),day=sum(t=>t.d===date);
  let h=`<header><div><div class="mut">Halo 👋</div><h1>Dompetku</h1></div><div class="chip">${new Date(date+'T00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</div></header>`+(msg?`<p class="mut">${msg}</p>`:'')+(tab==='bal'?'':`<label class="dt">📅<input type="date" aria-label="Tanggal" value="${date}" data-ch="date"></label>`);
  if(tab==='sum'){
-  h+=`<div class="card hero"><div class="mut">${budget?'Sisa budget sampai tanggal ini':'Terpakai sampai tanggal ini'}</div><div class="big ${budget&&total>budget?'neg':''}">${rp(budget?budget-total:total)}</div>${bar(total,budget)}<div class="row mut"><span>Terpakai sejak tgl 1: ${rp(total)}</span><span>Budget ${rp(budget)}</span></div></div>
-  <div class="card row day"><span>☀️ Pengeluaran di tanggal ini</span><b class="num">${rp(day)}</b></div>`;
+  const fd=d=>d.split('-').reverse().join('-'),over=budget&&total>budget,dn=[...new Set(tx.filter(t=>t.d===date).map(t=>t.c))];
+  const dayRows=dn.length?dn.map(n=>`<div class="row subset"><span>${emo(n)} ${esc(n)}</span><b class="num">${rp(sum(t=>t.d===date&&t.c===n))}</b></div>`).join(''):'<div class="mut" style="margin-top:8px">Belum ada pengeluaran</div>';
+  h+=`<div class="card hero"><div class="mut">Pengeluaran dari tanggal 1 sampai ${date===today?'sekarang':fd(date)}</div><div class="big">${rp(total)}</div>${bar(total,budget)}<div class="row"><b class="${over?'neg':''}">${budget?(over?'Lewat '+rp(total-budget):'Sisa budget '+rp(budget-total)):'Belum ada budget'}</b><span class="mut">dari ${rp(budget)}</span></div></div>
+  <details class="card day" data-n="__day"><summary><div class="row"><span>☀️ Pengeluaran di tanggal ini</span><b class="num">${rp(day)}</b></div></summary>${dayRows}</details>`;
   const names=[...new Set([...cfg.cats.map(c=>c.n),...tx.map(t=>t.c)])];
   h+=names.map(n=>{const c=cfg.cats.find(c=>c.n===n)||{b:0,s:[]},u=sum(t=>t.c===n),subs=[...new Set([...c.s,...tx.filter(t=>t.c===n).map(t=>t.s)])];
    return `<details class="card cat" style="--c:${col(n)}" data-n="${esc(n)}"><summary><div class="row"><b>${emo(n)} ${esc(n)}</b><b class="num">${rp(u)}</b></div>${bar(u,bc(c))}<div class="mut">${left(u,bc(c))}</div></summary>${subs.map(s=>{const u2=sum(t=>t.c===n&&t.s===s),b2=(c.sb||{})[s]||0;return `<div class="sub"><div class="row"><span>${esc(s||'Tanpa subkategori')}</span><b class="num">${rp(u2)}</b></div>${bar(u2,b2)}${b2?`<div class="mut">${left(u2,b2)} dari ${rp(b2)}</div>`:''}</div>`}).join('')}</details>`}).join('');
  h+=`<div class="tools"><button class="ghost" data-do="backup">⬇️ Cadangkan</button><label class="ghost">⬆️ Pulihkan<input type="file" accept=".json,application/json" data-ch="file" hidden></label></div>`;
  }else if(tab==='add'){
   const c=cfg.cats[cat];
-  h+=cfg.cats.length?`<div class="card form"><h2>✍️ Catat pengeluaran</h2><input id="note" aria-label="Nama pengeluaran" placeholder="Nama pengeluaran, mis. Beli kopi"><div class="amtbox"><span>Rp</span><input id="amt" inputmode="numeric" placeholder="0" aria-label="Jumlah (Rp)" data-money></div><div class="pick">${cfg.cats.map((x,i)=>`<div class="grp" style="--c:${col(x.n)}"><div class="gh">${emo(x.n)} ${esc(x.n)}</div><div class="chips">${x.s.length?x.s.map(s=>`<button class="pk ${cat===i&&subSel===s?'on':''}" data-pick="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join(''):`<button class="pk ${cat===i?'on':''}" data-pick="${i}" data-s="">Umum</button>`}</div></div>`).join('')}</div><div class="selto">${c?'Masuk ke: '+esc(c.n)+(subSel?' › '+esc(subSel):''):'Pilih salah satu di atas'}</div><p id="err" class="bad"></p><button class="pri" data-do="add">Simpan pengeluaran</button></div>`:'<p>Tambah kategori dulu di menu Atur.</p>';
+  h+=cfg.cats.length?`<div class="card form"><h2>✍️ Catat pengeluaran</h2><input id="note" aria-label="Nama pengeluaran" placeholder="Nama pengeluaran, mis. Beli kopi"><div class="amtbox"><span>Rp</span><input id="amt" inputmode="numeric" placeholder="0" aria-label="Jumlah (Rp)" data-money></div><div class="chips" style="margin-top:4px">${cfg.cats.map((x,i)=>`<button class="pk ${cat===i?'on':''}" style="--c:${col(x.n)}" data-cat="${i}">${emo(x.n)} ${esc(x.n)}</button>`).join('')}</div>${c&&c.s.length?`<div class="subpick" style="--c:${col(c.n)}"><div class="chips">${c.s.map(s=>`<button class="pk ${subSel===s?'on':''}" data-sub="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`:''}<div class="selto">${c?'Masuk ke: '+esc(c.n)+(subSel?' › '+esc(subSel):''):'Pilih salah satu di atas'}</div><p id="err" class="bad"></p><button class="pri" data-do="add">Simpan pengeluaran</button></div>`:'<p>Tambah kategori dulu di menu Atur.</p>';
  }else if(tab==='bal'){
   const A=cfg.acc||DEF.acc,tot=A.reduce((a,x)=>a+x.v,0);
   h+=`<div class="card hero row" style="padding:12px 16px"><span>Total uang riil</span><b class="num" style="font-size:22px">${rp(tot)}</b></div>`+A.map((x,i)=>`<div class="card item acc" style="--c:${PAL[i%PAL.length]}"><div class="row"><div><b>${esc(x.n)}</b><div class="mut sm">${x.u?new Date(x.u).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Belum diisi'}</div></div><span class="row"><span class="mini"><i>Rp</i><input inputmode="numeric" data-money data-ch="acc" data-k="${i}" placeholder="0" aria-label="Saldo ${esc(x.n)}" value="${x.v?x.v.toLocaleString('id-ID'):''}"></span><button class="ghost" data-do="delacc" data-k="${i}" aria-label="Hapus ${esc(x.n)}">${armed==='a'+i?'Yakin?':'✕'}</button></span></div></div>`).join('')+`<input data-ch="addacc" placeholder="Tambah rekening atau dompet, lalu Enter">`;
  }else if(tab==='log'){
-  const list=[...tx].sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id));
-  h+=list.length?list.map(t=>`<div class="card item lg" style="--c:${col(t.c)}"><div class="row"><b class="ln">${esc(t.note||t.c)}</b><span class="row"><b class="num">${rp(t.a)}</b><button class="x" data-do="del" data-k="${t.id}" aria-label="Hapus">${armed===t.id?'Yakin?':'✕'}</button></span></div><div class="tags"><span class="tag">${emo(t.c)} ${esc(t.c)}</span>${t.s?`<span class="tag sub">${esc(t.s)}</span>`:''}<span class="mut sm">${t.d.split('-').reverse().join('-')}</span></div></div>`).join(''):'<p>Belum ada catatan di bulan ini. Tekan Catat untuk mulai.</p>';
+  const list=tx.filter(t=>t.d===date).sort((a,b)=>b.id.localeCompare(a.id));
+  h+=list.length?list.map(t=>`<div class="swrap"><button class="swdel" data-do="del" data-k="${t.id}">Hapus</button><div class="card item lg swf" style="--c:${col(t.c)}"><div class="row"><div class="lcol"><b class="ln">${esc(t.note||t.c)}</b><div class="tags"><span class="tag">${emo(t.c)} ${esc(t.c)}</span>${t.s?`<span class="tag subt">${esc(t.s)}</span>`:''}</div></div><b class="num">${rp(t.a)}</b></div></div></div>`).join('')+'<p class="mut" style="text-align:center">Geser ke kiri untuk menghapus</p>':'<p class="mut">Belum ada catatan di tanggal ini.</p>';
  }else{
   const E=cfg.cats[edit]?edit:-1;
   h+='<p class="mut">Budget berlaku tiap bulan. Ketuk Edit untuk mengubah kategori dan subkategori.</p>'+cfg.cats.map((c,i)=>{
-   if(i!==E)return `<div class="card cat" style="--c:${col(c.n)}"><div class="row"><b>${emo(c.n)} ${esc(c.n)}</b><span class="row"><b class="num">${bc(c)?rp(bc(c)):'-'}</b><button class="ghost" data-do="edit" data-k="${i}">✏️ Edit</button></span></div>${c.s.length?`<div class="subs">${c.s.map(s=>`<div class="row subset"><span>${esc(s)}</span><span class="mut">${(c.sb||{})[s]?rp(c.sb[s]):'-'}</span></div>`).join('')}</div>`:''}</div>`;
-   return `<div class="card cat editing" style="--c:${col(c.n)}"><div class="row"><b>Edit kategori</b><button class="ghost ok" data-do="done">✔ Selesai</button></div><div class="row" style="margin-top:8px"><input class="emo" data-ch="emo" data-k="${i}" aria-label="Emoji" value="${emo(c.n)}"><input class="cname" data-ch="cn" data-k="${i}" aria-label="Nama kategori" placeholder="Nama kategori" value="${esc(c.n)}"></div><div class="row" style="margin-top:8px"><span class="mut">Budget kategori${bsub(c)?' (otomatis dari sub)':''}</span><span class="mini"><i>Rp</i><input inputmode="numeric" placeholder="0" ${bsub(c)?'disabled':''} data-money data-ch="bud" data-k="${i}" aria-label="Budget ${esc(c.n)}" value="${bsub(c)?bsub(c).toLocaleString('id-ID'):c.b?c.b.toLocaleString('id-ID'):''}"></span></div><div class="subs">${c.s.map((s,j)=>`<div class="row subset"><input class="sname" data-ch="sn" data-k="${i}" data-j="${j}" aria-label="Nama subkategori" value="${esc(s)}"><span class="row"><span class="mini"><i>Rp</i><input inputmode="numeric" data-money data-ch="subbud" data-k="${i}" data-s="${esc(s)}" placeholder="0" aria-label="Budget ${esc(s)}" value="${(c.sb||{})[s]?c.sb[s].toLocaleString('id-ID'):''}"></span><button class="ghost" data-do="delsub" data-k="${i}" data-j="${j}" aria-label="Hapus ${esc(s)}">✕</button></span></div>`).join('')}<input class="addsub" data-ch="addsub" data-k="${i}" placeholder="+ Subkategori baru, lalu Enter"></div><button class="ghost" style="margin-top:10px" data-do="delcat" data-k="${i}">${armed==='c'+i?'Yakin hapus kategori?':'Hapus kategori'}</button></div>`}).join('')+'<button class="pri" data-do="newcat">+ Kategori baru</button>';
+   if(i!==E)return `<details class="card cat" style="--c:${col(c.n)}" data-n="${esc(c.n)}"><summary><div class="row"><b>${emo(c.n)} ${esc(c.n)}</b><b class="num">${bc(c)?rp(bc(c)):'-'}</b></div><div class="mut">${c.s.length} subkategori</div></summary>${c.s.length?`<div class="subs">${c.s.map(s=>`<div class="row subset"><span>${esc(s)}</span><span class="mut">${(c.sb||{})[s]?rp(c.sb[s]):'-'}</span></div>`).join('')}</div>`:''}<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" data-do="edit" data-k="${i}">✏️ Edit</button></div></details>`;
+   return `<div class="card cat editing" style="--c:${col(c.n)}"><div class="row"><b>Edit kategori</b><button class="ghost ok" data-do="done">✔ Selesai</button></div><div class="row" style="margin-top:8px"><input class="emo" data-ch="emo" data-k="${i}" aria-label="Emoji" value="${emo(c.n)}"><input class="cname" data-ch="cn" data-k="${i}" aria-label="Nama kategori" placeholder="Nama kategori" value="${esc(c.n)}"></div><div class="row" style="margin-top:8px"><span class="mut">Total${c.s.length?' (otomatis dari sub)':''}</span><span class="mini"><i>Rp</i><input inputmode="numeric" placeholder="0" ${c.s.length?'disabled':''} data-money data-ch="bud" data-k="${i}" aria-label="Total ${esc(c.n)}" value="${bc(c)?bc(c).toLocaleString('id-ID'):''}"></span></div><div class="subs">${c.s.map((s,j)=>`<div class="row subset"><input class="sname" data-ch="sn" data-k="${i}" data-j="${j}" aria-label="Nama subkategori" value="${esc(s)}"><span class="row"><span class="mini"><i>Rp</i><input inputmode="numeric" data-money data-ch="subbud" data-k="${i}" data-s="${esc(s)}" placeholder="0" aria-label="Budget ${esc(s)}" value="${(c.sb||{})[s]?c.sb[s].toLocaleString('id-ID'):''}"></span><button class="ghost" data-do="delsub" data-k="${i}" data-j="${j}" aria-label="Hapus ${esc(s)}">✕</button></span></div>`).join('')}<input class="addsub" data-ch="addsub" data-k="${i}" placeholder="+ Subkategori baru, lalu Enter"></div><button class="ghost" style="margin-top:10px" data-do="delcat" data-k="${i}">${armed==='c'+i?'Yakin hapus kategori?':'Hapus kategori'}</button></div>`}).join('')+'<button class="pri" data-do="newcat">+ Kategori baru</button>';
  }
  const open=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.n);
  $('app').innerHTML=h;
@@ -167,9 +180,9 @@ document.addEventListener('click',e=>{
   const t={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),d:date,a,c:c.n,s:sb,note:nm};
   tab='sum';cat=-1;subSel='';store.add(t);render();
  }
- if(d.do==='del'){if(armed!==d.k){armed=d.k}else{armed='';store.del(d.k)}render()}
+ if(d.do==='del'){armed='';store.del(d.k);render()}
  if(d.do==='delcat'){if(armed!=='c'+d.k){armed='c'+d.k;return render()}armed='';cat=-1;subSel='';edit=-1;const v=structuredClone(cfg);v.cats.splice(d.k,1);cfg=v;store.saveCfg(v);render()}
- if(d.pick!==undefined){const a=$('amt').value,n=$('note').value;cat=+d.pick;subSel=d.s;render();$('amt').value=a;$('note').value=n;return}
+ if(d.cat!==undefined||d.sub!==undefined){const a=$('amt').value,n=$('note').value;if(d.cat!==undefined){cat=cat===+d.cat?-1:+d.cat;subSel=''}else subSel=d.sub;render();$('amt').value=a;$('note').value=n;return}
  if(d.do==='edit'){edit=+d.k;armed='';return render()}
  if(d.do==='done'){edit=-1;armed='';return render()}
  if(d.do==='newcat'){const v=structuredClone(cfg);let n='Kategori baru',x=1;while(v.cats.some(c=>c.n===n))n='Kategori baru '+(++x);v.cats.push({n,b:0,s:[]});cfg=v;store.saveCfg(v);edit=v.cats.length-1;return render()}
@@ -178,14 +191,15 @@ document.addEventListener('click',e=>{
  if(d.do==='delsub'){const v=structuredClone(cfg);const nm=v.cats[d.k].s.splice(d.j,1)[0];if(v.cats[d.k].sb)delete v.cats[d.k].sb[nm];cfg=v;store.saveCfg(v);render()}
 });
 document.addEventListener('input',e=>{if(e.target.matches('[data-money]')){const n=num(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):''}});
-document.addEventListener('change',e=>{
+function onCh(e){
  const el=e.target,k=el.dataset.ch;if(!k)return;
+ if(el.matches('[data-money]')){if(e.type==='change')return;if(el._c===el.value)return;el._c=el.value}
  if(k==='date'){if(el.value){date=el.value;el.blur();load()}return}
  if(k==='cat'){cat=+el.value;const a=$('amt').value,n=$('note').value;render();$('amt').value=a;$('note').value=n;return}
  if(k==='file'){restoreFile(el.files[0]);el.value='';return}
  const v=structuredClone(cfg),name=el.value.trim();v.acc=v.acc||structuredClone(DEF.acc);
- if(k==='cn'){const kk=el.dataset.k,old=v.cats[kk].n;if(name&&name!==old&&!v.cats.some(c=>c.n===name)){v.cats[kk].n=name;cfg=v;store.saveCfg(v);store.mut(t=>t.c===old?{...t,c:name}:null)}setTimeout(render);return}
- if(k==='sn'){const c=v.cats[el.dataset.k],old=c.s[el.dataset.j];if(name&&name!==old&&!c.s.includes(name)){c.s[el.dataset.j]=name;if(c.sb&&old in c.sb){c.sb[name]=c.sb[old];delete c.sb[old]}cfg=v;store.saveCfg(v);store.mut(t=>t.c===c.n&&t.s===old?{...t,s:name}:null)}setTimeout(render);return}
+ if(k==='cn'){const kk=el.dataset.k,old=v.cats[kk].n;if(name&&name!==old&&!v.cats.some(c=>c.n===name)){v.cats[kk].n=name;cfg=v;store.saveCfg(v);store.mut(t=>t.c===old?{...t,c:name}:null)}soon();return}
+ if(k==='sn'){const c=v.cats[el.dataset.k],old=c.s[el.dataset.j];if(name&&name!==old&&!c.s.includes(name)){c.s[el.dataset.j]=name;if(c.sb&&old in c.sb){c.sb[name]=c.sb[old];delete c.sb[old]}cfg=v;store.saveCfg(v);store.mut(t=>t.c===c.n&&t.s===old?{...t,s:name}:null)}soon();return}
  if(k==='bud')v.cats[el.dataset.k].b=num(name);
  else if(k==='emo'){const g=[...new Intl.Segmenter().segment(name)][0];v.cats[el.dataset.k].e=g?g.segment:''}
  else if(k==='acc'){const a=v.acc[el.dataset.k];a.v=num(name);a.u=Date.now()}
@@ -194,9 +208,16 @@ document.addEventListener('change',e=>{
  else if(!name)return;
  else if(k==='addsub'){const s=v.cats[el.dataset.k].s;if(!s.includes(name))s.push(name)}
  else if(!v.cats.some(c=>c.n===name))v.cats.push({n:name,b:0,s:[]});
- cfg=v;store.saveCfg(v);setTimeout(()=>{if(!['bud','subbud','acc'].includes(k))el.blur();render()});
-});
-document.addEventListener('focusout',e=>{if(['bud','subbud','acc','emo'].includes(e.target.dataset.ch))setTimeout(render,150)});
+ cfg=v;store.saveCfg(v);soon();
+}
+document.addEventListener('change',onCh);
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('[data-money]'))e.target._c=e.target.value});
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('[data-money][data-ch]'))onCh(e);if(dirty)setTimeout(soon,0)});
+let sw=null;const closeSw=f=>document.querySelectorAll('.swf.open').forEach(x=>x!==f&&x.classList.remove('open'));
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.swdel'))return;const f=e.target.closest('.swf');closeSw(f);sw=f?{f,x:e.clientX,y:e.clientY,o:f.classList.contains('open')?-90:0,m:false}:null});
+document.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(!sw.m&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.5){sw.m=true;sw.f.style.transition='none'}if(sw.m)sw.f.style.transform=`translateX(${Math.max(-110,Math.min(0,sw.o+dx))}px)`});
+const endSw=()=>{if(!sw)return;const f=sw.f;if(sw.m){const x=new DOMMatrix(getComputedStyle(f).transform).m41;f.style.transition='';f.style.transform='';f.classList.toggle('open',x<-45)}sw=null};
+document.addEventListener('pointerup',endSw);document.addEventListener('pointercancel',endSw);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#app input'))e.target.blur()});
 init();
 </script></body></html>
