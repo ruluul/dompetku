@@ -89,13 +89,14 @@ const DEF={cats:[{n:'Food and Beverage',b:0,s:['Masak','Makan beli','Restaurant/
 let cfg=DEF,tx=[],tab='sum',date=today,cat=-1,subSel='',edit=-1,store,unsub,armed='',msg='',dirty=false,rt,DL=null,bk=null,showTxt=false,rsTxt=false;
 const $=id=>document.getElementById(id);
 const soon=()=>{clearTimeout(rt);rt=setTimeout(render,250)};
+let bkc=null,pt;const prefetch=()=>{clearTimeout(pt);pt=setTimeout(async()=>{try{const tx=await store.all();bkc={json:JSON.stringify({app:'dompetku',v:1,at:new Date().toISOString(),cfg,tx}),n:tx.length}}catch{}},400)};
 const PAL=['#ff7a59','#1fb5a3','#7c5cff','#ffb020','#e45a92','#4aa3ff','#8bc34a'];
 const col=n=>PAL[Math.max(0,cfg.cats.findIndex(c=>c.n===n))%PAL.length];
 const bsub=c=>Object.entries(c.sb||{}).reduce((a,[k,v])=>a+(c.s.includes(k)?v:0),0),bc=c=>c.s.length?bsub(c):c.b;
 const EM={'Food and Beverage':'🍜','Bills & Utilities':'💡','Obligation':'📌','Transportation':'🚗','Personal Item':'🛍️','Others':'📦','Tabungan':'💰'},emo=n=>(cfg.cats.find(c=>c.n===n)||{}).e||EM[n]||'🏷️';
 const fail=()=>{msg='Gagal menyimpan atau memuat data. Coba muat ulang halaman.';render()};
 async function backup(){
- try{const tx=await store.all();bk={json:JSON.stringify({app:'dompetku',v:1,at:new Date().toISOString(),cfg,tx}),n:tx.length};showTxt=false;msg=''}
+ try{const tx=await store.all();bk={json:JSON.stringify({app:'dompetku',v:1,at:new Date().toISOString(),cfg,tx}),n:tx.length};showTxt=true;msg=''}
  catch{msg='Cadangan gagal dibuat.'}
  render()}
 async function restoreFile(f){if(f)restoreText(await f.text())}
@@ -150,7 +151,7 @@ function render(){
   h+=names.map(n=>{const c=cfg.cats.find(c=>c.n===n)||{b:0,s:[]},u=sum(t=>t.c===n),subs=[...new Set([...c.s,...tx.filter(t=>t.c===n).map(t=>t.s)])];
    return `<details class="card cat" style="--c:${col(n)}" data-n="${esc(n)}"><summary><div class="row"><b>${emo(n)} ${esc(n)}</b><b class="num">${rp(u)}</b></div>${bar(u,bc(c))}<div class="mut">${left(u,bc(c))}</div></summary>${subs.map(s=>{const u2=sum(t=>t.c===n&&t.s===s),b2=(c.sb||{})[s]||0;return `<div class="sub"><div class="row"><span>${esc(s||'Tanpa subkategori')}</span><b class="num">${rp(u2)}</b></div>${bar(u2,b2)}${b2?`<div class="mut">${left(u2,b2)} dari ${rp(b2)}</div>`:''}</div>`}).join('')}</details>`}).join('');
  h+=`<div class="tools"><button class="ghost" data-do="backup">⬇️ Cadangkan</button><label class="ghost">⬆️ Pulihkan<input type="file" accept=".json,application/json" data-ch="file" hidden></label><button class="ghost" data-do="rstxt">📋 Tempel</button></div>`;
-  if(bk)h+=`<div class="card"><div class="mut">Cadangan siap: ${bk.n} catatan. Pilih cara menyimpannya.</div><div class="tools"><button class="ghost" data-do="savefile">⬇️ Simpan file</button><button class="ghost" data-do="copytxt">📋 Salin teks</button></div>${showTxt?`<textarea readonly rows="4">${esc(bk.json)}</textarea>`:''}</div>`;
+  if(bk)h+=`<div class="card"><div class="mut">Cadangan siap: ${bk.n} catatan. Ketuk kotak teks untuk memilih semuanya, lalu Salin.</div><div class="tools"><button class="ghost" data-do="savefile">⬇️ Simpan file</button><button class="ghost" data-do="copytxt">📋 Salin teks</button></div>${showTxt?`<textarea readonly rows="5" onfocus="this.select()">${esc(bk.json)}</textarea>`:''}</div>`;
   if(rsTxt)h+=`<div class="card"><div class="mut">Tempel teks cadangan di sini.</div><textarea id="rstxt" rows="4"></textarea><div class="tools"><button class="ghost ok" data-do="dorstxt">Pulihkan</button></div></div>`;
  }else if(tab==='add'){
   const c=cfg.cats[cat];
@@ -171,6 +172,7 @@ function render(){
  $('app').innerHTML=h;
  document.querySelectorAll('details').forEach(d=>d.open=open.includes(d.dataset.n));
  $('nav').innerHTML=[['sum','🏠 Ringkasan'],['add','➕ Catat'],['bal','💰 Saldo'],['log','🧾 Riwayat'],['set','⚙️ Atur']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l.replace(' ','<br>')}</button>`).join('');
+ if(tab==='sum')prefetch();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;document.activeElement?.blur?.();
@@ -188,7 +190,9 @@ document.addEventListener('click',e=>{
  if(d.do==='edit'){edit=+d.k;armed='';return render()}
  if(d.do==='done'){edit=-1;armed='';return render()}
  if(d.do==='newcat'){const v=structuredClone(cfg);let n='Kategori baru',x=1;while(v.cats.some(c=>c.n===n))n='Kategori baru '+(++x);v.cats.push({n,b:0,s:[]});cfg=v;store.saveCfg(v);edit=v.cats.length-1;return render()}
- if(d.do==='backup')return backup();
+ if(d.do==='backup'){
+  if(!DL||!bkc)return backup();
+  DL.save({filename:'dompetku-cadangan-'+today+'.json',data:bkc.json}).then(()=>{msg='Cadangan tersimpan.';render()}).catch(e=>{if(e&&e.code==='declined'){msg='Penyimpanan dibatalkan.'}else{bk=bkc;showTxt=true;msg='Simpan file gagal ('+((e&&e.code)||'?')+'). Salin teks di bawah sebagai gantinya.'}render()});return}
  if(d.do==='savefile'){if(!DL){msg='Simpan file tidak tersedia di tampilan ini. Pakai Salin teks.';showTxt=true;return render()}
   DL.save({filename:'dompetku-cadangan-'+today+'.json',data:bk.json}).then(()=>{msg='Cadangan tersimpan.';render()}).catch(e=>{msg=e&&e.code==='declined'?'Penyimpanan dibatalkan.':'Simpan file gagal ('+((e&&e.code)||'?')+'). Pakai Salin teks.';if(!e||e.code!=='declined')showTxt=true;render()});return}
  if(d.do==='copytxt'){const bad=()=>{showTxt=true;msg='Salin otomatis gagal. Tekan lama kotak teks, pilih Select All lalu Copy.';render()};
