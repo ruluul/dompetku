@@ -89,7 +89,7 @@ const DEF={cats:[{n:'Food and Beverage',b:0,s:['Masak','Makan beli','Restaurant/
 let cfg=DEF,tx=[],tab='sum',date=today,cat=-1,subSel='',edit=-1,store,unsub,armed='',msg='',dirty=false,rt,DL=null,bk=null,showTxt=false,rsTxt=false;
 const $=id=>document.getElementById(id);
 const soon=()=>{clearTimeout(rt);rt=setTimeout(render,250)};
-let bkc=null,pt;const prefetch=()=>{clearTimeout(pt);pt=setTimeout(async()=>{try{const tx=await store.all();bkc={json:JSON.stringify({app:'dompetku',v:1,at:new Date().toISOString(),cfg,tx}),n:tx.length}}catch{}},400)};
+let bkc=null,pt;const prefetch=(ms=400)=>{clearTimeout(pt);pt=setTimeout(async()=>{try{const tx=await store.all();bkc={json:JSON.stringify({app:'dompetku',v:1,at:new Date().toISOString(),cfg,tx}),n:tx.length}}catch{}},ms)};
 const PAL=['#ff7a59','#1fb5a3','#7c5cff','#ffb020','#e45a92','#4aa3ff','#8bc34a'];
 const col=n=>PAL[Math.max(0,cfg.cats.findIndex(c=>c.n===n))%PAL.length];
 const bsub=c=>Object.entries(c.sb||{}).reduce((a,[k,v])=>a+(c.s.includes(k)?v:0),0),bc=c=>c.s.length?bsub(c):c.b;
@@ -191,8 +191,12 @@ document.addEventListener('click',e=>{
  if(d.do==='done'){edit=-1;armed='';return render()}
  if(d.do==='newcat'){const v=structuredClone(cfg);let n='Kategori baru',x=1;while(v.cats.some(c=>c.n===n))n='Kategori baru '+(++x);v.cats.push({n,b:0,s:[]});cfg=v;store.saveCfg(v);edit=v.cats.length-1;return render()}
  if(d.do==='backup'){
-  if(!DL||!bkc)return backup();
-  DL.save({filename:'dompetku-cadangan-'+today+'.json',data:bkc.json}).then(()=>{msg='Cadangan tersimpan.';render()}).catch(e=>{if(e&&e.code==='declined'){msg='Penyimpanan dibatalkan.'}else{bk=bkc;showTxt=true;msg='Simpan file gagal ('+((e&&e.code)||'?')+'). Salin teks di bawah sebagai gantinya.'}render()});return}
+  if(!bkc){prefetch(0);msg='Menyiapkan data cadangan… ketuk Cadangkan sekali lagi.';return render()}
+  const fn='dompetku-cadangan-'+today+'.json',f2=why=>{bk=bkc;showTxt=true;msg='Simpan file gagal ('+why+'). Pakai Salin teks di bawah.';render()};
+  const viaShare=why=>{try{const f=new File([bkc.json],fn,{type:'application/json'});if(!(navigator.canShare&&navigator.canShare({files:[f]})))return f2(why+', share tidak didukung');
+   navigator.share({files:[f],title:'Cadangan Dompetku'}).then(()=>{msg='Cadangan dibagikan.';render()}).catch(e=>{if(e&&e.name==='AbortError'){msg='Dibatalkan.';render()}else f2(why+', '+((e&&e.name)||'?'))})}catch{f2(why+', share error')}};
+  if(!DL)return viaShare('downloads tidak tersedia');
+  DL.save({filename:fn,data:bkc.json}).then(()=>{msg='Cadangan tersimpan.';render()}).catch(e=>{if(e&&e.code==='declined'){msg='Penyimpanan dibatalkan.';render()}else f2((e&&e.code)||'?')});return}
  if(d.do==='savefile'){if(!DL){msg='Simpan file tidak tersedia di tampilan ini. Pakai Salin teks.';showTxt=true;return render()}
   DL.save({filename:'dompetku-cadangan-'+today+'.json',data:bk.json}).then(()=>{msg='Cadangan tersimpan.';render()}).catch(e=>{msg=e&&e.code==='declined'?'Penyimpanan dibatalkan.':'Simpan file gagal ('+((e&&e.code)||'?')+'). Pakai Salin teks.';if(!e||e.code!=='declined')showTxt=true;render()});return}
  if(d.do==='copytxt'){const bad=()=>{showTxt=true;msg='Salin otomatis gagal. Tekan lama kotak teks, pilih Select All lalu Copy.';render()};
